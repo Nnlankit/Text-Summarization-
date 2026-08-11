@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>AI Text Summarizer</title>
+
+
+    <style>
+
+        /* =====================================================
+           GLOBAL
+           ===================================================== */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        body {
+
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Arial,
+                sans-serif;
+
+            background: #0e1117;
+
+            color: #ffffff;
+
+            min-height: 100vh;
+
+        }
+
+
+        /* =====================================================
+           LAYOUT
+           ===================================================== */
+
+        .layout {
+
+            display: flex;
+
+            min-height: 100vh;
+
+        }
+
+
+        /* =====================================================
+           SIDEBAR
+           ===================================================== */
+
+        .sidebar {
+
+            width: 270px;
+
+            min-width: 270px;
+
+            background: #0b0f14;
+
+            border-right: 1px solid #252b33;
+
+            padding: 28px 20px;
+
+            position: fixed;
+
+            top: 0;
+
+            bottom: 0;
+
+            left: 0;
+
+            overflow-y: auto;
+
+        }
+
+
+        .sidebar-logo {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            margin-bottom: 35px;
+
+        }
+
+
+        .sidebar-logo-icon {
+
+            font-size: 28px;
+
+        }
+
+
+        .sidebar-logo-text {
+
+            font-size: 19px;
+
+            font-weight: 700;
+
+            color: #ffffff;
+
+        }
+
+
+        .sidebar-section {
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .sidebar-heading {
+
+            color: #6b7280;
+
+            font-size: 11px;
+
+            font-weight: 600;
+
+            text-transform: uppercase;
+
+            letter-spacing: 1px;
+
+            margin-bottom: 10px;
+
+        }
+
+
+        /* Status */
+
+        .status {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            background: #102318;
+
+            border: 1px solid #245c38;
+
+            border-radius: 8px;
+
+            padding: 11px 12px;
+
+            color: #4ade80;
+
+            font-size: 13px;
+
+        }
+
+
+        .status-dot {
+
+            width: 8px;
+
+            height: 8px;
+
+            background: #22c55e;
+
+            border-radius: 50%;
+
+            box-shadow: 0 0 8px #22c55e;
+
+        }
+
+
+        /* Info items */
+
+        .info-item {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            padding: 9px 0;
+
+            border-bottom: 1px solid #1f242c;
+
+        }
+
+
+        .info-label {
+
+            color: #8b949e;
+
+            font-size: 13px;
+
+        }
+
+
+        .info-value {
+
+            color: #d1d5db;
+
+            font-size: 13px;
+
+            font-weight: 500;
+
+        }
+
+
+        /* Architecture */
+
+        .architecture {
+
+            background: #10141b;
+
+            border: 1px solid #252b33;
+
+            border-radius: 9px;
+
+            padding: 12px;
+
+        }
+
+
+        .architecture-item {
+
+            color: #d1d5db;
+
+            font-size: 12px;
+
+            padding: 5px 0;
+
+        }
+
+
+        .architecture-arrow {
+
+            color: #4ade80;
+
+            text-align: center;
+
+            font-size: 12px;
+
+        }
+
+
+        /* Sidebar Footer */
+
+        .sidebar-footer {
+
+            color: #525b66;
+
+            font-size: 11px;
+
+            line-height: 1.5;
+
+            margin-top: 30px;
+
+        }
+
+
+        /* =====================================================
+           MAIN CONTENT
+           ===================================================== */
+
+        .main {
+
+            margin-left: 270px;
+
+            width: calc(100% - 270px);
+
+            padding: 35px 5% 60px;
+
+        }
+
+
+        .container {
+
+            width: 100%;
+
+            max-width: 1400px;
+
+            margin: auto;
+
+        }
+
+
+        /* =====================================================
+           HEADER
+           ===================================================== */
+
+        .header {
+
+            text-align: center;
+
+            margin-bottom: 35px;
+
+        }
+
+
+        .header-icon {
+
+            font-size: 48px;
+
+            margin-bottom: 8px;
+
+        }
+
+
+        .title {
+
+            font-size: 42px;
+
+            font-weight: 700;
+
+            letter-spacing: -1px;
+
+            margin-bottom: 10px;
+
+        }
+
+
+        .subtitle {
+
+            color: #9ca3af;
+
+            font-size: 17px;
+
+        }
+
+
+        .badge {
+
+            display: inline-block;
+
+            margin-top: 15px;
+
+            padding: 7px 16px;
+
+            border-radius: 20px;
+
+            background: #102318;
+
+            border: 1px solid #245c38;
+
+            color: #4ade80;
+
+            font-size: 13px;
+
+        }
+
+
+        /* =====================================================
+           SECTION TITLE
+           ===================================================== */
+
+        .section-title {
+
+            font-size: 20px;
+
+            font-weight: 600;
+
+            margin-bottom: 12px;
+
+        }
+
+
+        /* =====================================================
+           TEXT AREA
+           ===================================================== */
+
+        textarea {
+
+            width: 100%;
+
+            height: 400px;
+
+            resize: vertical;
+
+            background: #0b0f14;
+
+            color: #ffffff;
+
+            border: 1px solid #30363d;
+
+            border-radius: 12px;
+
+            padding: 18px;
+
+            font-size: 16px;
+
+            line-height: 1.6;
+
+            outline: none;
+
+            font-family: inherit;
+
+        }
+
+
+        textarea:focus {
+
+            border-color: #4ade80;
+
+            box-shadow: 0 0 0 1px #4ade80;
+
+        }
+
+
+        textarea::placeholder {
+
+            color: #6b7280;
+
+        }
+
+
+        /* =====================================================
+           BUTTON
+           ===================================================== */
+
+        .button-container {
+
+            margin-top: 15px;
+
+        }
+
+
+        button {
+
+            width: 100%;
+
+            height: 52px;
+
+            border: none;
+
+            border-radius: 10px;
+
+            background: #22c55e;
+
+            color: #06130a;
+
+            font-size: 16px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: all 0.2s ease;
+
+        }
+
+
+        button:hover {
+
+            background: #16a34a;
+
+            color: white;
+
+        }
+
+
+        button:disabled {
+
+            background: #166534;
+
+            color: #9ca3af;
+
+            cursor: not-allowed;
+
+        }
+
+
+        /* =====================================================
+           LOADING
+           ===================================================== */
+
+        #loading {
+
+            display: none;
+
+            text-align: center;
+
+            margin-top: 18px;
+
+            padding: 20px;
+
+            background: #151a21;
+
+            border: 1px solid #30363d;
+
+            border-radius: 10px;
+
+        }
+
+
+        .spinner {
+
+            width: 34px;
+
+            height: 34px;
+
+            margin: 0 auto 12px;
+
+            border: 4px solid #30363d;
+
+            border-top: 4px solid #4ade80;
+
+            border-radius: 50%;
+
+            animation: spin 0.8s linear infinite;
+
+        }
+
+
+        @keyframes spin {
+
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+
+        }
+
+
+        .loading-text {
+
+            color: #4ade80;
+
+            font-size: 15px;
+
+            font-weight: 600;
+
+        }
+
+
+        .loading-subtext {
+
+            color: #6b7280;
+
+            font-size: 13px;
+
+            margin-top: 5px;
+
+        }
+
+
+        /* =====================================================
+           ERROR
+           ===================================================== */
+
+        .error {
+
+            margin-top: 20px;
+
+            padding: 15px;
+
+            border-radius: 10px;
+
+            background: #35151a;
+
+            border: 1px solid #7f1d1d;
+
+            color: #fca5a5;
+
+        }
+
+
+        /* =====================================================
+           RESULTS
+           ===================================================== */
+
+        .results {
+
+            margin-top: 40px;
+
+        }
+
+
+        .result-card {
+
+            background: #151a21;
+
+            border: 1px solid #30363d;
+
+            border-radius: 12px;
+
+            padding: 24px;
+
+            margin-bottom: 18px;
+
+        }
+
+
+        .result-title {
+
+            color: #4ade80;
+
+            font-size: 20px;
+
+            font-weight: 600;
+
+            margin-bottom: 15px;
+
+        }
+
+
+        .result-text {
+
+            color: #d1d5db;
+
+            font-size: 16px;
+
+            line-height: 1.7;
+
+        }
+
+
+        /* =====================================================
+           KEY POINTS
+           ===================================================== */
+
+        .key-point {
+
+            background: #0b0f14;
+
+            border: 1px solid #30363d;
+
+            border-radius: 8px;
+
+            padding: 12px 15px;
+
+            margin-bottom: 9px;
+
+            color: #d1d5db;
+
+            line-height: 1.6;
+
+        }
+
+
+        .number {
+
+            color: #4ade80;
+
+            font-weight: 700;
+
+            margin-right: 8px;
+
+        }
+
+
+        /* =====================================================
+           STATISTICS
+           ===================================================== */
+
+        .statistics {
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 15px;
+
+            margin-top: 25px;
+
+        }
+
+
+        .stat {
+
+            background: #151a21;
+
+            border: 1px solid #30363d;
+
+            border-radius: 10px;
+
+            padding: 18px;
+
+            text-align: center;
+
+        }
+
+
+        .stat-value {
+
+            font-size: 25px;
+
+            font-weight: 700;
+
+            color: #4ade80;
+
+        }
+
+
+        .stat-label {
+
+            margin-top: 5px;
+
+            color: #9ca3af;
+
+            font-size: 13px;
+
+        }
+
+
+        /* =====================================================
+           FOOTER
+           ===================================================== */
+
+        .footer {
+
+            text-align: center;
+
+            margin-top: 50px;
+
+            color: #6b7280;
+
+            font-size: 13px;
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 800px) {
+
+            .sidebar {
+
+                display: none;
+
+            }
+
+
+            .main {
+
+                margin-left: 0;
+
+                width: 100%;
+
+                padding: 25px 5% 50px;
+
+            }
+
+
+            .title {
+
+                font-size: 32px;
+
+            }
+
+
+            textarea {
+
+                height: 300px;
+
+            }
+
+
+            .statistics {
+
+                grid-template-columns: 1fr;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="layout">
+
+
+    <!-- =====================================================
+         SIDEBAR
+         ===================================================== -->
+
+    <aside class="sidebar">
+
+
+        <!-- Logo -->
+
+        <div class="sidebar-logo">
+
+            <div class="sidebar-logo-icon">
+                📝
+            </div>
+
+            <div class="sidebar-logo-text">
+                AI Summarizer
+            </div>
+
+        </div>
+
+
+        <!-- Status -->
+
+        <div class="sidebar-section">
+
+            <div class="sidebar-heading">
+                System Status
+            </div>
+
+
+            <div class="status">
+
+                <span class="status-dot"></span>
+
+                Ollama Connected
+
+            </div>
+
+        </div>
+
+
+        <!-- Model -->
+
+        <div class="sidebar-section">
+
+            <div class="sidebar-heading">
+                Model
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    LLM
+                </span>
+
+                <span class="info-value">
+                    Llama 3.2
+                </span>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Provider
+                </span>
+
+                <span class="info-value">
+                    Ollama
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Technology -->
+
+        <div class="sidebar-section">
+
+            <div class="sidebar-heading">
+                Technology
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Framework
+                </span>
+
+                <span class="info-value">
+                    LangChain
+                </span>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Backend
+                </span>
+
+                <span class="info-value">
+                    Flask
+                </span>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Schema
+                </span>
+
+                <span class="info-value">
+                    Pydantic
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Architecture -->
+
+        <div class="sidebar-section">
+
+            <div class="sidebar-heading">
+                Architecture
+            </div>
+
+
+            <div class="architecture">
+
+
+                <div class="architecture-item">
+                    👤 User Input
+                </div>
+
+
+                <div class="architecture-arrow">
+                    ↓
+                </div>
+
+
+                <div class="architecture-item">
+                    🌐 Flask
+                </div>
+
+
+                <div class="architecture-arrow">
+                    ↓
+                </div>
+
+
+                <div class="architecture-item">
+                    🔗 LangChain
+                </div>
+
+
+                <div class="architecture-arrow">
+                    ↓
+                </div>
+
+
+                <div class="architecture-item">
+                    🧠 Ollama
+                </div>
+
+
+                <div class="architecture-arrow">
+                    ↓
+                </div>
+
+
+                <div class="architecture-item">
+                    📦 Structured Output
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Output -->
+
+        <div class="sidebar-section">
+
+            <div class="sidebar-heading">
+                Output
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Summary
+                </span>
+
+                <span class="info-value">
+                    ✓
+                </span>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Key Points
+                </span>
+
+                <span class="info-value">
+                    ✓
+                </span>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span class="info-label">
+                    Conclusion
+                </span>
+
+                <span class="info-value">
+                    ✓
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="sidebar-footer">
+
+            Local AI text summarization powered by
+            LangChain and Ollama.
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN
+         ===================================================== -->
+
+    <main class="main">
+
+
+        <div class="container">
+
+
+            <!-- Header -->
+
+            <div class="header">
+
+                <div class="header-icon">
+                    📝
+                </div>
+
+
+                <div class="title">
+                    AI Text Summarizer
+                </div>
+
+
+                <div class="subtitle">
+
+                    Transform long text into concise
+                    and structured insights
+
+                </div>
+
+
+                <div class="badge">
+
+                    ⚡ LangChain
+                    &nbsp;•&nbsp;
+                    Ollama
+                    &nbsp;•&nbsp;
+                    Llama 3.2
+                    &nbsp;•&nbsp;
+                    Pydantic
+
+                </div>
+
+            </div>
+
+
+            <!-- Input -->
+
+            <div class="section-title">
+
+                📄 Enter Your Text
+
+            </div>
+
+
+            <form
+                method="POST"
+                id="summarizeForm"
+            >
+
+
+                <textarea
+                    name="text"
+                    id="textInput"
+                    placeholder="Paste your article, notes, report, email, research paper, or any long text here..."
+                    required
+                >{{ text }}</textarea>
+
+
+                <div class="button-container">
+
+                    <button
+                        type="submit"
+                        id="summarizeButton"
+                    >
+
+                        🚀 Generate Summary
+
+                    </button>
+
+                </div>
+
+
+                <!-- Loading -->
+
+                <div id="loading">
+
+
+                    <div class="spinner"></div>
+
+
+                    <div class="loading-text">
+
+                        🤖 Ollama is analyzing your text...
+
+                    </div>
+
+
+                    <div class="loading-subtext">
+
+                        Generating structured summary.
+                        This may take a few seconds.
+
+                    </div>
+
+
+                </div>
+
+
+            </form>
+
+
+            <!-- Error -->
+
+            {% if error %}
+
+            <div class="error">
+
+                ❌ {{ error }}
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- Results -->
+
+            {% if result %}
+
+            <div class="results">
+
+
+                <!-- Summary -->
+
+                <div class="result-card">
+
+
+                    <div class="result-title">
+
+                        📌 Summary
+
+                    </div>
+
+
+                    <div class="result-text">
+
+                        {{ result.summary }}
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- Key Points -->
+
+                <div class="result-card">
+
+
+                    <div class="result-title">
+
+                        🔑 Key Points
+
+                    </div>
+
+
+                    {% for point in result.key_points %}
+
+
+                    <div class="key-point">
+
+                        <span class="number">
+
+                            {{ loop.index }}.
+
+                        </span>
+
+                        {{ point }}
+
+                    </div>
+
+
+                    {% endfor %}
+
+
+                </div>
+
+
+                <!-- Conclusion -->
+
+                <div class="result-card">
+
+
+                    <div class="result-title">
+
+                        🎯 Conclusion
+
+                    </div>
+
+
+                    <div class="result-text">
+
+                        {{ result.conclusion }}
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- Statistics -->
+
+                <div class="statistics">
+
+
+                    <div class="stat">
+
+                        <div class="stat-value">
+
+                            {{ text.split()|length }}
+
+                        </div>
+
+                        <div class="stat-label">
+
+                            Input Words
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat">
+
+                        <div class="stat-value">
+
+                            {{ result.summary.split()|length }}
+
+                        </div>
+
+                        <div class="stat-label">
+
+                            Summary Words
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="stat">
+
+                        <div class="stat-value">
+
+                            {{ result.key_points|length }}
+
+                        </div>
+
+                        <div class="stat-label">
+
+                            Key Points
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- Footer -->
+
+            <div class="footer">
+
+                AI Text Summarizer
+                &nbsp;•&nbsp;
+                LangChain
+                &nbsp;•&nbsp;
+                Ollama
+                &nbsp;•&nbsp;
+                Llama 3.2
+
+            </div>
+
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+const form =
+    document.getElementById("summarizeForm");
+
+const button =
+    document.getElementById("summarizeButton");
+
+const loading =
+    document.getElementById("loading");
+
+
+form.addEventListener(
+    "submit",
+    function () {
+
+        loading.style.display = "block";
+
+        button.disabled = true;
+
+        button.innerHTML =
+            "⏳ Processing...";
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>
